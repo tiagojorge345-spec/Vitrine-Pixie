@@ -76,7 +76,11 @@ def main():
     patched, limits = patch_limits(patched)
     patched, key = patch_key_mode(patched, runtime_selectable=False)
     patched, native_trace = patch_native_trace(patched)
-    patched, audio_export = patch_audio_export(patched)
+    if PROFILE.get("audio_export") == "unsupported":
+        audio_export = {"skipped": True,
+                        "reason": "The native export boundary chain has not been ported to this Spotify build"}
+    else:
+        patched, audio_export = patch_audio_export(patched)
     key['implementation']='verified static observation boundary restores fixed w2=0 before the original indirect call'
     key['configuration_source']='verified_static_trace_argument'
     output.parent.mkdir(parents=True, exist_ok=True)

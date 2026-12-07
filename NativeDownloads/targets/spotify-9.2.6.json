@@ -208,7 +208,7 @@
     }
   ],
   "vitrine_version": "1.0.0-beta.18",
-  "audio_export": "experimental15-native-unseal",
+  "audio_export": "unsupported",
   "swift_sources": [
     "Export/NativeShareBridge.swift"
   ]
