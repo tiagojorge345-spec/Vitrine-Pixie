@@ -79,8 +79,28 @@ def layout(data):
     return cursor, first_section, segments, uuid
 
 
-def patch_at(data, setter, cave, expected):
+def padding(data):
+    """Header padding and file-backed __TEXT tail padding."""
     commands_end, first_section, segments, _ = layout(data)
+    _, vm, _, fileoff, filesize, _ = next(s for s in segments if s[0] == b'__TEXT')
+    cursor = 32
+    section_end = fileoff
+    for _ in range(struct.unpack_from('<I', data, 16)[0]):
+        command, length = struct.unpack_from('<II', data, cursor)
+        if command == 0x19 and data[cursor + 8:cursor + 24].split(b'\0')[0] == b'__TEXT':
+            for index in range(struct.unpack_from('<I', data, cursor + 64)[0]):
+                section = cursor + 72 + index * 80
+                size = struct.unpack_from('<Q', data, section + 40)[0]
+                offset = struct.unpack_from('<I', data, section + 48)[0]
+                if offset:
+                    section_end = max(section_end, offset + size)
+        cursor += length
+    return commands_end, first_section, section_end, fileoff + filesize
+
+
+def patch_at(data, setter, cave, expected):
+    commands_end, first_section, tail_start, tail_end = padding(data)
+    segments = layout(data)[2]
     text = next(s for s in segments if s[0] == b'__TEXT')
     _, vm, _, fileoff, filesize, protection = text
     def offset(address, size):
@@ -89,8 +109,10 @@ def patch_at(data, setter, cave, expected):
         return fileoff + address - vm
     stub = trampoline(cave, setter)
     start, target = offset(setter, len(expected)), offset(cave, len(stub))
-    if protection & 5 != 5 or not commands_end <= target or target + len(stub) > first_section:
-        raise ValueError('No executable header padding')
+    header_padding = commands_end <= target and target + len(stub) <= first_section
+    tail_padding = tail_start <= target and target + len(stub) <= tail_end
+    if protection & 5 != 5 or not (header_padding or tail_padding):
+        raise ValueError('No executable padding for the setter trampoline')
     if any(data[target:target+len(stub)]):
         raise ValueError('Header padding occupied')
     if data[start:start+len(expected)] != expected:

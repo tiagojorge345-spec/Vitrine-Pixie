@@ -10,7 +10,7 @@ def main():
     validate_sources()
     assert resolve_source("TargetProfile.h").read_text() == target_header()
     manifest = json.loads((ROOT / "NativeDownloads/provenance-pixie-v1.3.json").read_text())
-    assert manifest["spotify_version"] == "9.1.90"
+    assert manifest["spotify_version"] == PROFILE["spotify_version"]
     for relative, expected in manifest["source_sha256_by_file"].items():
         path = ROOT / relative
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, relative

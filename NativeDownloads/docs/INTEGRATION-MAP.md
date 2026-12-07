@@ -1,12 +1,12 @@
 # Pixie integration map
 
-Current target: Vitrine 1.0.0-beta.16, Spotify 9.1.90, Pixie 1.4.
+Current target: Vitrine 1.0.0-beta.18, Spotify 9.2.6, Pixie 1.4.
 This map describes the existing implementation; it does not introduce a new API.
 
 ## Start here
 
 1. [Build guide](../../BUILD-pixie-v1.3.md): supported companion-library packaging.
-2. [Target manifest](../targets/spotify-9.1.90.json): exact Spotify identity,
+2. [Target manifest](../targets/spotify-9.2.6.json): exact Spotify identity,
    guarded native addresses, all production translation units and dependency groups.
    Use `tools/pixie_target.py` to resolve sources and include directories.
 3. [Bootstrap](../src/Runtime/PixieBootstrap.m): initialization order and process scope.

@@ -29,8 +29,12 @@ static NSArray *criticalSamples(uintptr_t base,NSString *uuid) {
     if(![uuid isEqual:@SAP_SPOTIFY_UUID_HEX])return @[];
     static const struct {const char *name;uintptr_t offset;size_t length;} points[]={
         {"key_request_call_site",SAPTraceRequestOffset,16},{"key_request_observer",SAPTraceRequestCaveOffset,sizeof(SAPTraceRequestCode)},
+#ifdef SAPTraceSuccessOffset
         {"key_success_entry",SAPTraceSuccessOffset,16},{"key_success_observer",SAPTraceSuccessCaveOffset,sizeof(SAPTraceSuccessCode)},
+#endif
+#ifdef SAPTraceFailureOffset
         {"key_failure_entry",SAPTraceFailureOffset,16},{"key_failure_observer",SAPTraceFailureCaveOffset,sizeof(SAPTraceFailureCode)},
+#endif
         {"quota_setter_entry",SAP_TARGET_SETTER-UINT64_C(0x100000000),16},{"quota_guard",SAPRestrictionCaveOffset,52},
         {"native_key_provider_entry",SAP_TARGET_PROVIDER-UINT64_C(0x100000000),16}
     };

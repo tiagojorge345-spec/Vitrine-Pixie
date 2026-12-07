@@ -34,7 +34,7 @@ def main():
     parser.add_argument("--vitrine-dylib", type=Path, help="Vitrine rebuilt from the local sources")
     parser.add_argument("--fixed-key-mode-zero", action="store_true", help="Recovery rollback: use the direct mode-0 instruction from the last working build, without the runtime selector")
     parser.add_argument("--output", type=Path, default=ROOT.parent / "outputs" /
-        datetime.now().strftime("build-%Y%m%d-%H%M%S-%f") / f"Spotify-9.1.90-Vitrine-b16-Pixie-v{PROFILE['pixie_version']}.ipa")
+        datetime.now().strftime("build-%Y%m%d-%H%M%S-%f") / f"Spotify-{PROFILE['spotify_version']}-Vitrine-{PROFILE['vitrine_version'].split('-')[-1]}-Pixie-v{PROFILE['pixie_version']}.ipa")
     args = parser.parse_args()
     source = args.ipa.resolve()
     output = args.output.resolve()
@@ -60,12 +60,12 @@ def main():
     with ZipFile(source) as archive:
         info_name = "Payload/Spotify.app/Info.plist"
         info = plistlib.loads(archive.read(info_name))
-        if info.get("CFBundleShortVersionString") != "9.1.90":
-            raise RuntimeError("Expected Spotify 9.1.90")
+        if info.get("CFBundleShortVersionString") != PROFILE["spotify_version"]:
+            raise RuntimeError(f"Expected Spotify {PROFILE['spotify_version']}")
         executable = "Payload/Spotify.app/Spotify"
         native = archive.read(executable)
         if layout(native)[3] != UUID:
-            raise RuntimeError("Unsupported Spotify 9.1.90 executable UUID")
+            raise RuntimeError(f"Unsupported Spotify {PROFILE['spotify_version']} executable UUID")
         if "Payload/Spotify.app/Frameworks/spotifyglass.dylib" not in archive.namelist():
             raise RuntimeError("Expected Vitrine's spotifyglass.dylib")
         if SUBSTRATE not in archive.namelist() or not archive.read(SUBSTRATE):

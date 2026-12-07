@@ -44,7 +44,7 @@ def main():
                 subprocess.run(["gmake", "-C", str(alias / "tweak"), f"-j{args.jobs}", "all", f"THEOS_PROJECT_DIR={alias / 'tweak'}"], env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         library = upstream / "tweak/.theos/obj/spotifyglass.dylib"
         subprocess.run(["codesign", "--force", "--sign", "-", "--timestamp=none", str(library)], check=True)
-    archive = output / f'Spotify-{PROFILE["spotify_version"]}-Vitrine-b16-Pixie-v{PROFILE["pixie_version"]}.ipa'
+    archive = output / f'Spotify-{PROFILE["spotify_version"]}-Vitrine-{PROFILE["vitrine_version"].split("-")[-1]}-Pixie-v{PROFILE["pixie_version"]}.ipa'
     with (output / "ipa-build.log").open("w") as log:
         subprocess.run([sys.executable, str(ROOT / "tools/build_vitrine_9190.py"), str(source), "--vitrine-dylib", str(library), "--output", str(archive)], cwd=ROOT.parent, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
     subprocess.run([sys.executable, str(ROOT.parent / "tools/verify-release.py"), str(source), "--release-dir", str(output), "--vitrine-dylib", str(library), "--ipa-only"], cwd=ROOT.parent, env=env, check=True)

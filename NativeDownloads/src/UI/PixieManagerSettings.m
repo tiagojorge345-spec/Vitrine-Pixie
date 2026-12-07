@@ -443,14 +443,14 @@ static UITableViewCell *SAPPlainSettingsCell(NSString *label,NSString *value) {
 - (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
     if(section==0) {
         NSDictionary *startup=self.snapshot[@"jailbreak_bootstrap"];
-        if(startup&&![startup[@"native_patches_ready"]boolValue])return [NSString stringWithFormat:@"Pixie could not initialize downloads (%@). Supported Spotify: 9.1.90. Detected: %@. Menu and logs remain available.",startup[@"reason"],startup[@"detected_spotify_version"]];
+        if(startup&&![startup[@"native_patches_ready"]boolValue])return [NSString stringWithFormat:@"Pixie could not initialize downloads (%@). Supported Spotify: 9.2.6. Detected: %@. Menu and logs remain available.",startup[@"reason"],startup[@"detected_spotify_version"]];
         return @"Downloads stay in Spotify. Audio export creates files you can save to Files or share.";
     }
     if(section==1) {
         NSDictionary *mode=self.snapshot[@"key_request_mode"];
         return [NSString stringWithFormat:@"%@\n\nOnly change settings in this menu if downloads are not working.",mode[@"detail"]?:@""];
     }
-    if(section==4)return @"Spotify 9.1.90 · Vitrine-Pixie v1.4.";
+    if(section==4)return @"Spotify 9.2.6 · Vitrine-Pixie v1.4.";
     if(section==2)return @"Export downloaded Spotify audio to external apps or Files from Pixie or Spotify’s Share as file option. Choose a destination in the share sheet. The selected format applies to future exports.";
     if(section==3)return @"Enable Diagnostics for detailed passive events.";
     return nil;

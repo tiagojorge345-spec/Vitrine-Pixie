@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-07 — Spotify 9.2.6 port
+
+- Ported the native target to Spotify 9.2.6 (build 920602785, UUID `e6a02ac3684837989354259cb0f381e9`)
+- Verified against the 9.2.6 executable: quota setter, key-request window and call site, native key provider, mapping, and the `_dlsym` stub binding
+- Rebased Vitrine on 1.0.0-beta.18 and marked 9.2.6 as likely supported
+- Added a macOS GitHub Actions workflow that regenerates headers, validates, and packages the IPA
+
+The exact manager vtable, render callback and success/failure trace boundaries are not yet relocated; those checks are compiled out of this target rather than guessed.
+
 ## 2026-11-06 — Pixie Manager v1.4
 
 - Export downloaded tracks to files: M4A (default) or Ogg

@@ -63,9 +63,9 @@ def main():
     parser.add_argument("--vitrine-dylib", type=Path, default=ROOT / "research/b16/spotifyglass-b16-pixie.dylib")
     args = parser.parse_args()
     release = args.release_dir.resolve()
-    source = args.source.resolve() if args.source else ROOT / "inputs/Spotify 9.1.90 (Vitrine 1.0.0-b16) With Plugins.ipa"
+    source = args.source.resolve() if args.source else ROOT / f"inputs/Spotify {PROFILE['spotify_version']} (Vitrine {PROFILE['vitrine_version']}) With Plugins.ipa"
     identity = pixie_identity()
-    ipa = release / f"Spotify-9.1.90-Vitrine-b16-Pixie-v{identity['pixie_version']}.ipa"
+    ipa = release / f"Spotify-{PROFILE['spotify_version']}-Vitrine-{PROFILE['vitrine_version'].split('-')[-1]}-Pixie-v{identity['pixie_version']}.ipa"
     outer = ipa.with_suffix(".zip")
     native = "Payload/Spotify.app/Spotify"
     glass = "Payload/Spotify.app/Frameworks/spotifyglass.dylib"
@@ -82,7 +82,7 @@ def main():
         assert added == [pixie] and not removed, (added, removed)
         executable = archive.read(native)
         _, _, segments, uuid = layout(executable)
-        assert uuid.hex() == "fbce22c17e1b3e0d9be866ff9291943e"
+        assert uuid.hex() == PROFILE["uuid"]
         text = next(segment for segment in segments if segment[0] == b"__TEXT")
         def at(address, size):
             start = text[3] + address - text[1]
@@ -138,10 +138,10 @@ def main():
         for forbidden in (b"Start WAV recording", b"Export last WAV", b"wav-writer",
                           b"wav_capture_supported", b"last_wav_available"):
             assert forbidden not in binary, forbidden
-        assert f"9.1.90-v{identity['pixie_version']}-".encode() in binary
-        footer = f"Spotify 9.1.90 · Vitrine-Pixie v{identity['pixie_version']}."
+        assert f"{PROFILE['spotify_version']}-v{identity['pixie_version']}-".encode() in binary
+        footer = f"Spotify {PROFILE['spotify_version']} · Vitrine-Pixie v{identity['pixie_version']}."
         assert footer.encode("utf-8") + b"\0" in binary or footer.encode("utf-16-le") + b"\0\0" in binary
-        assert b"9.1.90-v1.2\0" not in binary
+        assert f"{PROFILE['spotify_version']}-v1.2\0".encode() not in binary
         assert identity["revision"].encode() + b"\0" in binary
         assert "_SAPShowArtistDownloads" in symbols
     if not args.ipa_only:
@@ -150,7 +150,7 @@ def main():
             assert archive.namelist() == [ipa.name]
             assert archive.read(ipa.name) == ipa.read_bytes()
     report = {
-        "spotify_version": "9.1.90", "vitrine_version": "1.0.0-beta.16",
+        "spotify_version": PROFILE["spotify_version"], "vitrine_version": PROFILE["vitrine_version"],
         **identity,
         "input_sha256": digest(source.read_bytes()), "ipa_sha256": digest(ipa.read_bytes()),
         "zip_sha256": None if args.ipa_only else digest(outer.read_bytes()), "changed_input_members": changed,

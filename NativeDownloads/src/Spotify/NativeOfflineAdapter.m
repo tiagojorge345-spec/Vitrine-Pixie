@@ -205,7 +205,11 @@ static BOOL nativeState(id wrapper,void **manager,uintptr_t *image,NSMutableDict
     Dl_info info={0};
     if(!dladdr((void *)table,&info)||!info.dli_fbase)return NO;
     *image=(uintptr_t)info.dli_fbase;
+#ifdef SAP_TARGET_MANAGER_VTABLE
     if(table-*image+UINT64_C(0x100000000)!=SAP_TARGET_MANAGER_VTABLE||!supportedImage(*image))return NO;
+#else
+    if(!supportedImage(*image))return NO;
+#endif
     // This wrapper is captured only from SPTOfflineManagerImplementation's
     // verified initializer. Require its C++ vtable and first method to resolve
     // inside the same exact Spotify image before using the unchanged field layout.
@@ -444,7 +448,7 @@ void SAPPrepareNativeOffline(BOOL (^stillRequested)(void),void (^completion)(BOO
         if(stillRequested&&!stillRequested()) { [operation finish:NO reason:SAPL(@"Подготовка отменена.",@"Preparation cancelled.") report:nil];return; }
         void *manager=NULL;uintptr_t image=0;NSMutableDictionary *before=[NSMutableDictionary dictionary];
         // The app's invalidate method clears wrapper+8. Read it only on its queue.
-        if(!nativeState(wrapper,&manager,&image,before)) { [operation finish:NO reason:SAPL(@"Нативный менеджер завершён или сборка Spotify не совпадает с проверенной 9.1.90.",@"The native manager has shut down, or this Spotify build does not match the verified 9.1.90.") report:nil];return; }
+        if(!nativeState(wrapper,&manager,&image,before)) { [operation finish:NO reason:SAPL(@"Нативный менеджер завершён или сборка Spotify не совпадает с проверенной 9.2.6.",@"The native manager has shut down, or this Spotify build does not match the verified 9.2.6.") report:nil];return; }
         // v16: previously only raised the quota when it was exactly (0,0) — the
         // "never synced" sentinel. A real account can sync a small nonzero limit
         // (this is what capped the user's playlist download after a handful of

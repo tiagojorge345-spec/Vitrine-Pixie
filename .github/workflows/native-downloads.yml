@@ -1,19 +1,14 @@
-name: Pixie 1.4 — Vitrine b16 / Spotify 9.1.90
+name: Pixie 1.4 - Vitrine b18 / Spotify 9.2.6
 
 on:
   push:
-    paths: ['NativeDownloads/**', 'vitrine-upstream/tweak/Sources/**', 'Makefile', '.github/workflows/native-downloads.yml']
+    paths: ['NativeDownloads/**', 'Makefile', 'patches/**', 'tools/**', '.github/workflows/native-downloads.yml']
   pull_request:
-    paths: ['NativeDownloads/**', 'vitrine-upstream/tweak/Sources/**', 'Makefile', '.github/workflows/native-downloads.yml']
+    paths: ['NativeDownloads/**', 'Makefile', 'patches/**', 'tools/**', '.github/workflows/native-downloads.yml']
   workflow_dispatch:
     inputs:
       ipa_url:
-        description: 'Optional HTTPS URL to the compatible Vitrine b16 / Spotify 9.1.90 / Vitrine beta 16 IPA'
-        required: false
-        default: ''
-        type: string
-      vitrine_dylib_url:
-        description: 'HTTPS URL of spotifyglass.dylib rebuilt from these sources; required for packaging'
+        description: 'HTTPS URL to a Vitrine 9.2.6 IPA (Spotify 9.2.6 with spotifyglass.dylib and CydiaSubstrate)'
         required: false
         default: ''
         type: string
@@ -34,6 +29,10 @@ jobs:
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
           HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      - name: Regenerate native headers for the selected target
+        run: python3 NativeDownloads/tools/generate_native_headers.py
+      - name: Refresh source provenance
+        run: python3 NativeDownloads/tools/source_provenance.py
       - run: python3 NativeDownloads/tools/validate_vitrine_9190.py
       - run: python3 NativeDownloads/tools/test.py --build-dir outputs/ci-host-tests
       - uses: actions/upload-artifact@v4
@@ -47,25 +46,45 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.ipa_url != ''
     needs: validate
     runs-on: macos-15
+    env:
+      THEOS: ${{ github.workspace }}/theos
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch supplied artifacts and package
+      - name: Install build tools
+        run: brew install make dpkg ldid ffmpeg
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      - name: Check out Theos
+        uses: actions/checkout@v4
+        with:
+          repository: theos/theos
+          path: theos
+          submodules: recursive
+      - name: Check out the Vitrine beta 18 base and apply the Pixie patch
+        run: |
+          git clone --branch v1.0.0-beta.18 --depth 1 https://github.com/My-Name-Is-Jeff/vitrine.git vitrine-upstream
+          git -C vitrine-upstream apply "$GITHUB_WORKSPACE/patches/vitrine-pixie.patch"
+      - name: Regenerate native headers for the selected target
+        run: python3 NativeDownloads/tools/generate_native_headers.py
+      - name: Refresh source provenance
+        run: python3 NativeDownloads/tools/source_provenance.py
+      - name: Download the source IPA
         env:
           SOURCE_IPA_URL: ${{ inputs.ipa_url }}
-          VITRINE_DYLIB_URL: ${{ inputs.vitrine_dylib_url }}
         run: |
-          case "$SOURCE_IPA_URL" in https://*) ;; *) exit 1 ;; esac
-          case "$VITRINE_DYLIB_URL" in https://*) ;; *) echo 'A current Vitrine library is required'; exit 1 ;; esac
+          case "$SOURCE_IPA_URL" in https://*) ;; *) echo 'The IPA URL must be HTTPS'; exit 1 ;; esac
           curl --proto '=https' --proto-redir '=https' --location --fail "$SOURCE_IPA_URL" --output "$RUNNER_TEMP/source.ipa"
-          curl --proto '=https' --proto-redir '=https' --location --fail "$VITRINE_DYLIB_URL" --output "$RUNNER_TEMP/spotifyglass.dylib"
+      - name: Build Vitrine and package the Pixie IPA
+        run: |
           mkdir -p outputs/ci-package
-          python3 NativeDownloads/tools/build_vitrine_9190.py "$RUNNER_TEMP/source.ipa" --vitrine-dylib "$RUNNER_TEMP/spotifyglass.dylib" --output outputs/ci-package/Spotify-9.1.90-Vitrine-b16-Pixie-v1.4.ipa > outputs/ci-package/build-report.json
+          python3 NativeDownloads/tools/build.py "$RUNNER_TEMP/source.ipa" --theos "$THEOS" --output-dir outputs/ci-package --jobs 4
       - uses: actions/upload-artifact@v4
         with:
-          name: vitrine-b16-9190-pixie-1.4
+          name: vitrine-b18-926-pixie-1.4
           path: outputs/ci-package
           if-no-files-found: error
           retention-days: 7

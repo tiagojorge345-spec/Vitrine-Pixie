@@ -1,9 +1,12 @@
 """Current target identity and explicit production source ownership."""
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILE_PATH = ROOT / "targets/spotify-9.1.90.json"
+# PIXIE_TARGET selects another targets/spotify-<version>.json; 9.2.6 is the port
+# this fork is built around.
+PROFILE_PATH = ROOT / "targets" / f"spotify-{os.environ.get('PIXIE_TARGET', '9.2.6')}.json"
 PROFILE = json.loads(PROFILE_PATH.read_text())
 
 
@@ -72,4 +75,4 @@ def target_header():
             f'#define SAP_SPOTIFY_UUID_BYTES {{{array(PROFILE["uuid"])}}}\n'
             f'#define SAP_SETTER_ORIGINAL_BYTES {{{array(native["setter_original"])}}}\n'
             + "".join(f"#define SAP_TARGET_{key.upper()} UINT64_C({native[key]})\n"
-                      for key in ["setter", "manager_vtable", "provider", "render_callback"]))
+                      for key in ["setter", "manager_vtable", "provider", "render_callback"] if key in native))

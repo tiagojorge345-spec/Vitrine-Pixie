@@ -1,8 +1,9 @@
-# Pixie Manager 1.4 — Vitrine / Spotify 9.1.90
+# Pixie Manager 1.4 — Vitrine b18 / Spotify 9.2.6
 
 The current companion is organized by responsibility. Its exact Spotify identity
-and 88 production translation units are declared in
-[targets/spotify-9.1.90.json](targets/spotify-9.1.90.json).
+and production translation units are declared in
+[targets/spotify-9.2.6.json](targets/spotify-9.2.6.json). The 9.1.90 profile is
+kept for reference and can be selected with `PIXIE_TARGET=9.1.90`.
 
 - [Build instructions](../BUILD-pixie-v1.3.md)
 - [Integration and file map](docs/INTEGRATION-MAP.md)
@@ -16,6 +17,8 @@ offline-device checks; `Runtime` owns startup. Public compatibility APIs remain
 in `Public`. Native byte guards and generated identity remain in `Generated`.
 
 ```sh
+# macOS, from the repository root: regenerate the clang-assembled headers first.
+python3 NativeDownloads/tools/generate_native_headers.py
 python3 NativeDownloads/tools/validate_vitrine_9190.py
 python3 NativeDownloads/tools/test.py
 ```

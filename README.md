@@ -2,7 +2,7 @@
 
 Liquid Glass Spotify with **Pixie Download Manager**. Based on [Vitrine](https://github.com/My-Name-Is-Jeff/vitrine), with native offline downloads and a download manager.
 
-**Pixie Manager: v1.4** · **Spotify version: 9.1.90** · **Maintainer: [Glongq](https://github.com/Glongq)**
+**Pixie Manager: v1.4** · **Spotify version: 9.2.6** · **Vitrine: 1.0.0-beta.18** · **Maintainer: [Glongq](https://github.com/Glongq)** (fork maintained by [tiagojorge345-spec](https://github.com/tiagojorge345-spec))
 
 ## Downloads and updates
 
@@ -36,7 +36,9 @@ See [CHANGELOG.md](CHANGELOG.md) for source updates.
 
 ## Compatibility
 
-The Pixie extension targets Spotify **9.1.90**, ARM64 UUID `fbce22c17e1b3e0d9be866ff9291943e`, with Vitrine **1.0.0-beta.16** as the base, pinned to commit `36d3b38ec39c0b8b696f1d2db026ca9e9939bf14`. The builder checks the executable UUID and instruction bytes. Other Spotify binaries require a separate port.
+The Pixie extension targets Spotify **9.2.6** (build `920602785`), ARM64 UUID `e6a02ac3684837989354259cb0f381e9`, with Vitrine **1.0.0-beta.18** as the base. The builder checks the executable UUID and instruction bytes.
+
+Ported and verified against the 9.2.6 executable: the quota setter, the key-request window and call site, the native key provider, the mapping, and the `_dlsym` stub binding. Not yet relocated: the exact offline-manager vtable, the render callback, and the success/failure trace boundaries. Those exact-address checks are compiled out for this target instead of being guessed; the surrounding structural checks stay in place.
 
 Native downloads and album controls were checked on an iPhone 15 Pro Max, iOS 27.0.1, using LiveContainer. Vitrine's Liquid Glass redesign requires iOS 26 or later. Long-term offline licence renewal has not been verified.
 

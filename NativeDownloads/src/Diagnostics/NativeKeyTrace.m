@@ -148,8 +148,12 @@ NSDictionary *SAPNativeKeyTraceReport(void) {
     void *helper=dlsym(RTLD_DEFAULT,"SAPTraceNativeBoundary");Dl_info binding={0};
     BOOL helperLocated=helper&&dladdr(helper,&binding);
     return @{@"request_boundary_installed":@(boundaryInstalled(image,SAPTraceRequestOffset,SAPTraceRequestCaveOffset,SAPTraceRequestHead,sizeof(SAPTraceRequestHead),SAPTraceRequestCode,sizeof(SAPTraceRequestCode))),
+#ifdef SAPTraceSuccessOffset
         @"success_boundary_installed":@(boundaryInstalled(image,SAPTraceSuccessOffset,SAPTraceSuccessCaveOffset,SAPTraceSuccessHead,sizeof(SAPTraceSuccessHead),SAPTraceSuccessCode,sizeof(SAPTraceSuccessCode))),
+#endif
+#ifdef SAPTraceFailureOffset
         @"failure_boundary_installed":@(boundaryInstalled(image,SAPTraceFailureOffset,SAPTraceFailureCaveOffset,SAPTraceFailureHead,sizeof(SAPTraceFailureHead),SAPTraceFailureCode,sizeof(SAPTraceFailureCode))),
+#endif
         @"requests_observed":@(atomic_load(&observedRequests)),@"last_argument_before_call":@(atomic_load(&lastArgument)),@"success_callbacks_observed":@(atomic_load(&successCallbacks)),
         @"failure_callbacks_observed":@(atomic_load(&failureCallbacks)),@"unmatched_callbacks":@(atomic_load(&unmatchedCallbacks)),@"evicted_request_mappings":@(atomic_load(&evictedMappings)),
         @"metadata_links_dropped_at_capacity":@(atomic_load(&metadataMappingsDropped)),
