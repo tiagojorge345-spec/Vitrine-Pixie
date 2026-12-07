@@ -2,14 +2,14 @@
 from pathlib import Path
 import hashlib
 import json
-from pixie_target import validate_sources, resolve_source, target_header
+from pixie_target import PROFILE, validate_sources, resolve_source, target_header
 
 ROOT = Path(__file__).resolve().parents[2]
 
 def main():
     validate_sources()
     assert resolve_source("TargetProfile.h").read_text() == target_header()
-    manifest = json.loads((ROOT / "NativeDownloads/provenance-pixie-v1.3.json").read_text())
+    manifest = json.loads((ROOT / "NativeDownloads/provenance-pixie-v1.3.json").read_text(encoding="utf-8"))
     assert manifest["spotify_version"] == PROFILE["spotify_version"]
     for relative, expected in manifest["source_sha256_by_file"].items():
         path = ROOT / relative
@@ -23,7 +23,7 @@ def main():
                            ("NativeTracePatch.h", header())]:
         assert resolve_source(name).read_text() == expected, name
     for path in (ROOT / "NativeDownloads/tools").glob("*.py"):
-        compile(path.read_text(), str(path), "exec")
+        compile(path.read_text(encoding="utf-8"), str(path), "exec")
     print(f"PASS: {len(manifest['source_sha256_by_file'])} source hashes, generated native guards and Python syntax")
 
 if __name__ == "__main__":

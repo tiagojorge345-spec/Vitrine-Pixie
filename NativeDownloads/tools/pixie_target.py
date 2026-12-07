@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # PIXIE_TARGET selects another targets/spotify-<version>.json; 9.2.6 is the port
 # this fork is built around.
 PROFILE_PATH = ROOT / "targets" / f"spotify-{os.environ.get('PIXIE_TARGET', '9.2.6')}.json"
-PROFILE = json.loads(PROFILE_PATH.read_text())
+PROFILE = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
 
 
 def native_address(name):
